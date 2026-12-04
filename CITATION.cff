@@ -1,0 +1,49 @@
+# ============================================================
+# CITATION.cff (How to cite this project)
+# ============================================================
+# REQ: Professional open projects SHOULD include this file.
+# USAGE: See https://citation-file-format.github.io/ for details.
+# check with:
+# uvx cffconvert --validate
+
+cff-version: "1.2.0"
+message: "If you use this project, please cite it using the information in CITATION.cff."
+type: software
+
+title: "pqc-org-triage"
+version: "0.1.0"
+date-released: "2026-12-04"
+
+authors:
+  - family-names: Case
+    given-names: Denise M.
+    orcid: "https://orcid.org/0000-0001-6165-7389"
+    affiliation: "Northwest Missouri State University, USA"
+
+repository-code: "https://github.com/analytics-toolworks/pqc-org-triage"
+url: "https://github.com/analytics-toolworks/pqc-org-triage"
+license: MIT
+
+abstract: |
+  pqc-org-triage is an open-source, zero-dependency Python command-line
+  utility for parallel discovery and triage of GitHub accounts and
+  organizations for post-quantum cryptography (PQC) readiness. It uses
+  the authenticated GitHub CLI to perform ephemeral shallow clones,
+  identifies quantum-vulnerable asymmetric cryptographic primitives
+  (such as RSA, ECDSA, ECDH, Ed25519, and X25519) alongside pinned CI/CD
+  runtime versions, and generates prioritized CSV and JSON reports to
+  guide Cryptographic Bill of Materials (CBOM) assessments and NIST PQC
+  migration planning.
+
+keywords:
+  - post-quantum-cryptography
+  - pqc
+  - post-quantum-readiness
+  - pqr
+  - cbom
+  - security
+  - automation
+  - python
+  - command-line-tool
+  - uvx
+  - open-source
