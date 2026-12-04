@@ -22,6 +22,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and matched text.
 - Added match locations to terminal summaries to help distinguish
   application code from documentation, comments, and test fixtures.
+- Added an explanation of the ERROR tier and steps for resolving
+  reported clone or scan failures.
+- Added NIST, NSA, PQCA, and CBOMkit resource links for further
+  assessment and migration planning.
+- Added guidance for excluding generated reports from Git using
+  `.gitignore`.
 
 ### Changed
 
@@ -38,6 +44,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and the existing option to exclude it explicitly.
 - Updated README and documentation examples to use the published
   PyPI package through `uvx pqc-org-triage`.
+- Reworked triage guidance to distinguish text matches from
+  confirmed cryptographic usage, vulnerabilities, and PQC readiness.
+- Replaced blanket runtime upgrade thresholds with language-specific
+  review suggestions covering libraries, providers, TLS configuration,
+  and deployed environments.
+- Added guidance for other languages and platforms, including
+  external TLS termination points and detection limitations.
 
 ### Fixed
 
