@@ -285,16 +285,86 @@ hybrid TLS 1.3 defaults.
 
 ### What to do next for MEDIUM
 
-Upgrade CI workflows and base container images to PQC-capable runtime baselines:
+Review the detected CI runtimes alongside the versions actually deployed.
+A detected version does not necessarily require an upgrade.
+Use supported releases and verify the cryptographic capabilities
+your application needs; a runtime version alone does not establish
+PQC readiness.
 
-- **Java / JDK:** JDK 24+ (or JDK 25 LTS) for built-in
-  `ML-KEM` and `ML-DSA` providers
-- **Python:** Python 3.12+ with `cryptography >= 48.0`
-  (and OpenSSL 3.5+ for `ssl`)
-- **Node.js / TypeScript:** Node.js 24.7+ (bundles OpenSSL 3.5+)
-- **C# / .NET:** .NET 10 (`System.Security.Cryptography` PQC classes)
-- **Rust:** Rust 1.89+ with `rustls >= 0.23.27`
-  (`aws-lc-rs` crypto provider)
+#### C# / .NET
+
+Review the PQC APIs available in your supported .NET release.
+Check platform and cryptographic-provider requirements as well as
+API availability; support may differ across operating systems.
+Verify application-level cryptography and TLS separately.
+
+#### Java / JDK
+
+Review the algorithms available through your JDK's security providers.
+For PQC migration, verify support for the required ML-KEM or ML-DSA
+operations and confirm that your application or framework uses them.
+Algorithm availability alone does not enable PQC in every protocol.
+
+#### Node.js / TypeScript
+
+Use a supported Node.js release compatible with your application.
+TypeScript applications running on Node.js inherit its runtime
+cryptographic capabilities.
+
+Inspect the Node.js and bundled OpenSSL versions:
+
+```shell
+node -p "JSON.stringify({node: process.versions.node, openssl: process.versions.openssl})"
+```
+
+Check the release documentation for the required crypto APIs and TLS
+capabilities, then verify your application's configuration and
+connections.
+
+#### Python
+
+Consider Python 3.15 for new or upgraded environments where dependencies
+support it.
+This scanner requires Python 3.15+.
+
+For application TLS, inspect the OpenSSL version linked to Python:
+
+```shell
+python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+```
+
+Then verify supported key-exchange groups and actual negotiation
+between your client and server.
+For application-level cryptography,
+check your library's documentation for the specific PQC algorithm
+and API you need.
+
+#### Rust
+
+Review your cryptographic crates and their selected providers,
+features, and versions.
+Updating the Rust compiler alone does not
+establish PQC support.
+
+If using `rustls`, check its documentation and the selected provider's
+support for the required key-exchange groups.
+Confirm that your build enables them and
+that connections negotiate the intended group.
+
+#### Other Languages and Platforms
+
+For other stacks, identify the libraries, providers, and services
+that perform cryptographic operations.
+Check their maintained documentation for supported PQC algorithms,
+platform requirements, and migration guidance.
+
+Include TLS termination points such as reverse proxies, load balancers,
+and managed services; their cryptographic configuration may be
+independent of your application's language runtime.
+
+This scanner recognizes only its configured text patterns.
+An unrecognized language, runtime, or configuration can produce
+no matches even when cryptography is present.
 
 ### 3. `LOW (No Patterns Matched)`
 
