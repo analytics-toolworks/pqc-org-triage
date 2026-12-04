@@ -49,5 +49,21 @@
   },
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
-  }
+  },
+  "cSpell.words": [
+    "CBOM",
+    "CNSA",
+    "ECDH",
+    "Extensionless",
+    "FIPS",
+    "htmlcov",
+    "lockfiles",
+    "mypy",
+    "PQCA",
+    "PYPI",
+    "pytest",
+    "rescan",
+    "toolworks",
+    "venv"
+  ]
 }
