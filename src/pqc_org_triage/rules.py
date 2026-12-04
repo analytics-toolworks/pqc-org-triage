@@ -3,8 +3,11 @@
 import re
 
 # Quantum-vulnerable asymmetric algorithms and embedded private key headers
+# Upper-case, lower-case, and generic PEM private keys
 CRYPTO_PATTERN = re.compile(
-    r"\b(RSA|ECDSA|ECDH|Ed25519|X25519)\b|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY"
+    r"\b(?:RSA|ECDSA|ECDH|Ed25519|X25519)\b"
+    r"|BEGIN (?:(?:RSA|EC|OPENSSH|ENCRYPTED) )?PRIVATE KEY",
+    re.IGNORECASE,
 )
 
 # Pinned language runtime versions in .github/workflows/*.yml
@@ -32,8 +35,8 @@ SKIP_DIRS: set[str] = {
 MAX_FILE_BYTES: int = 512 * 1024
 
 PRIORITY_HIGH = "HIGH (Crypto Found)"
-PRIORITY_MEDIUM = "MEDIUM (Update CI Runtime)"
-PRIORITY_LOW = "LOW (No Crypto/CI Found)"
+PRIORITY_MEDIUM = "MEDIUM (Review CI Runtime)"
+PRIORITY_LOW = "LOW (No Patterns Matched)"
 PRIORITY_ERROR = "ERROR"
 
 PRIORITY_ORDER: dict[str, int] = {

@@ -109,7 +109,7 @@ docs = [
 # WHY: Version is derived from git tags at build time.
 version.source = "vcs"
 # Used when no git tags are present. Keep in sync with CITATION.cff.
-version.fallback-version = "0.1.0"
+version.fallback-version = "0.2.0"
 # WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
 version.search_parent_directories = true
 version.tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"

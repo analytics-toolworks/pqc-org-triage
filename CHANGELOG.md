@@ -13,6 +13,55 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- Added `crypto_locations` to CSV and JSON reports, recording
+  repository-relative file paths, one-based line numbers,
+  and matched text.
+- Added match locations to terminal summaries to help distinguish
+  application code from documentation, comments, and test fixtures.
+
+### Changed
+
+- Renamed `MEDIUM (Update CI Runtime)` to
+  `MEDIUM (Review CI Runtime)` because detecting a runtime version
+  does not establish that an upgrade is required.
+- Renamed `LOW (No Crypto/CI Found)` to
+  `LOW (No Patterns Matched)` to describe the scan result accurately.
+- Clarified that LOW does not establish PQC readiness,
+  absence of cryptography, or absence of vulnerabilities.
+- Clarified that HIGH indicates matching text rather than
+  confirmed vulnerable usage or an exposed private key.
+- Documented expected matches in the scanner's own repository
+  and the existing option to exclude it explicitly.
+- Updated README and documentation examples to use the published
+  PyPI package through `uvx pqc-org-triage`.
+
+### Fixed
+
+- Made crypto pattern matching case-insensitive to detect lowercase
+  algorithm names such as `rsa`, `ed25519`, and `x25519`.
+- Added detection of generic `BEGIN PRIVATE KEY` and
+  `BEGIN ENCRYPTED PRIVATE KEY` headers.
+- Prevented workflow read errors from aborting the entire scan;
+  affected repositories now receive a `SCAN_ERROR` status.
+- Skipped directories matching workflow filename patterns.
+- Applied directory exclusions relative to each repository,
+  preventing matching ancestor directory names from suppressing scans.
+- Corrected installation links, repository URL examples,
+  and the report-export command.
+
+### Compatibility
+
+- Consumers comparing complete priority strings must adopt
+  the renamed MEDIUM and LOW labels.
+- CSV and JSON reports now include the `crypto_locations` field.
+  CSV consumers should read columns by header name.
+
+---
+
 ## [0.1.0] - 2026-12-04
 
 ### Added
@@ -29,9 +78,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   extracts pinned language runtime versions
   (`python`, `java`, `node`, `dotnet`, `rust`) from `.github/workflows/*.yml`.
 - **Priority Triage Classification (`rules.py`, `reports.py`):**
-  Automatically categorizes and sorts repositories into actionable tiers
-  (`HIGH (Crypto Found)`, `MEDIUM (Update CI Runtime)`,
-  `LOW (No Crypto/CI Found)`, and `ERROR`).
+  Automatically categorizes and sorts repositories into
+  `HIGH`, `MEDIUM`, `LOW`, and `ERROR` tiers.
 - **Safe-by-Default CLI & Configuration (`cli.py`):**
   Defaults to non-destructive dry-run terminal summaries
   (`--dry-run`), requires explicit `--write` to export CSV and JSON reports
@@ -165,7 +213,8 @@ And delete the associated GitHub Release if available.
 
 ## Links
 
-[Unreleased]: https://github.com/analytics-toolworks/pqc-org-triage/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/analytics-toolworks/pqc-org-triage/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/analytics-toolworks/pqc-org-triage/releases/tag/v0.2.0
 [0.1.0]: https://github.com/analytics-toolworks/pqc-org-triage/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->

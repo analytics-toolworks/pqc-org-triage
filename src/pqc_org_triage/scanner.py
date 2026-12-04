@@ -68,7 +68,10 @@ def _inspect_workflows(repo_dir: Path) -> set[str]:
     if not workflows_dir.is_dir():
         return ci_runtimes
 
+    # prevent one unreadable workflow from aborting the scan
     for wf in workflows_dir.glob("*.y*ml"):
+        if wf.is_dir():
+            continue
         content = wf.read_text(encoding="utf-8", errors="ignore")
         for runtime, pattern in CI_VERSION_PATTERNS.items():
             for match in pattern.findall(content):
@@ -76,11 +79,14 @@ def _inspect_workflows(repo_dir: Path) -> set[str]:
     return ci_runtimes
 
 
-def _inspect_source_files(repo_dir: Path) -> set[str]:
-    """Scan non-ignored source files for asymmetric cryptography references."""
+def _inspect_source_files(
+    repo_dir: Path,
+    locations: list[str] | None = None,
+) -> set[str]:
+    """Find crypto text and optionally collect relative paths and line numbers."""
     crypto_hits: set[str] = set()
     for path in repo_dir.rglob("*"):
-        if any(part in SKIP_DIRS for part in path.parts):
+        if any(part in SKIP_DIRS for part in path.relative_to(repo_dir).parts):
             continue
         if not path.is_file():
             continue
@@ -88,8 +94,13 @@ def _inspect_source_files(repo_dir: Path) -> set[str]:
             if path.stat().st_size > MAX_FILE_BYTES:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
-            for match in CRYPTO_PATTERN.finditer(text):
-                crypto_hits.add(match.group(0))
+            relative_path = path.relative_to(repo_dir).as_posix()
+            for line_number, line in enumerate(text.splitlines(), start=1):
+                for match in CRYPTO_PATTERN.finditer(line):
+                    hit = match.group(0)
+                    crypto_hits.add(hit)
+                    if locations is not None:
+                        locations.append(f"{relative_path}:{line_number}: {hit}")
         except OSError:
             continue
     return crypto_hits
@@ -100,6 +111,7 @@ def scan_single_repo(repo: dict, base_tmp: Path) -> dict:
     repo_slug = repo["repo"]
     safe_dir = base_tmp / repo_slug.replace("/", "__")
     crypto_hits: set[str] = set()
+    crypto_locations: list[str] = []
     ci_runtimes: set[str] = set()
     scan_status = "OK"
 
@@ -117,9 +129,11 @@ def scan_single_repo(repo: dict, base_tmp: Path) -> dict:
             ]
         )
         ci_runtimes = _inspect_workflows(safe_dir)
-        crypto_hits = _inspect_source_files(safe_dir)
+        crypto_hits = _inspect_source_files(safe_dir, crypto_locations)
     except subprocess.CalledProcessError as e:
         scan_status = f"CLONE_ERROR ({e.returncode})"
+    except OSError as e:
+        scan_status = f"SCAN_ERROR ({type(e).__name__})"
     finally:
         shutil.rmtree(safe_dir, ignore_errors=True)
 
@@ -129,6 +143,9 @@ def scan_single_repo(repo: dict, base_tmp: Path) -> dict:
         **repo,
         "priority": priority,
         "crypto_hits": ", ".join(sorted(crypto_hits)) if crypto_hits else "None",
+        "crypto_locations": "\n".join(sorted(set(crypto_locations)))
+        if crypto_locations
+        else "None",
         "ci_runtimes": ", ".join(sorted(ci_runtimes)) if ci_runtimes else "None",
         "status": scan_status,
     }

@@ -34,7 +34,11 @@ from .scanner import list_repos, scan_repositories
 def build_parser() -> argparse.ArgumentParser:
     """Build and return the argument parser for the CLI."""
     parser = argparse.ArgumentParser(
-        description="Triage GitHub accounts or organizations for Post-Quantum Cryptography (PQC) readiness."
+        description=(
+            "Find crypto and CI runtime text patterns in GitHub repositories "
+            "to support PQC migration review. No matches does not establish "
+            "PQC readiness."
+        )
     )
     parser.add_argument(
         "owners",

@@ -20,7 +20,10 @@ class TestRules(unittest.TestCase):
         key_type = "RSA"
         """
         hits = {m.group(0) for m in CRYPTO_PATTERN.finditer(sample)}
-        self.assertEqual(hits, {"ECDSA", "ECDH", "RSA"})
+        self.assertEqual(
+            hits,
+            {"rsa", "ed25519", "x25519", "ECDSA", "ECDH", "RSA"},
+        )
 
     def test_crypto_pattern_matches_private_key_headers(self) -> None:
         pem = "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA..."

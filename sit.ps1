@@ -55,4 +55,4 @@ Invoke-Step { uv run python -m pytest }
 Invoke-Step { uv run python -m zensical build }
 
 Write-Host "All commands executed successfully." -ForegroundColor Green
-Write-Host "If you are happy with the changes, push them." -ForegroundColor Green
+Write-Host "Review all changes before pushing." -ForegroundColor Green

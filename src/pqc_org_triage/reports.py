@@ -21,6 +21,7 @@ CSV_FIELDNAMES: list[str] = [
     "repo",
     "language",
     "crypto_hits",
+    "crypto_locations",
     "ci_runtimes",
     "pushed_at",
     "url",
@@ -68,6 +69,10 @@ def print_summary(
         print("\n=== High-Priority Repositories ===", file=stream)
         for r in high_repos:
             print(f"  - {r['repo']} ({r['language']}): {r['crypto_hits']}", file=stream)
+            locations = r.get("crypto_locations", "None")
+            if locations != "None":
+                for location in locations.splitlines():
+                    print(f"      {location}", file=stream)
 
     if write_enabled:
         print(

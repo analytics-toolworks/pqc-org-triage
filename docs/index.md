@@ -1,14 +1,15 @@
 # `pqc-org-triage`
 
 **Parallel GitHub repository discovery and triage**
-for **Post-Quantum Cryptography (PQC) migration readiness.**
+to support **Post-Quantum Cryptography (PQC) migration review.**
+It does **NOT** certify PQC readiness.
 
 `pqc-org-triage` enumerates repositories across GitHub
 personal accounts and organizations
 via the authenticated GitHub CLI (`gh`),
 performs concurrent ephemeral shallow clones inside a
 self-cleaning temporary directory, and
-classifies repositories by cryptographic exposure and CI runtime readiness.
+classifies repositories by matched crypto text and CI runtime patterns.
 
 ---
 
@@ -25,7 +26,7 @@ organizations are migrating toward NIST-standardized post-quantum algorithms
 Before running deep single-repository Cryptographic Bill of Materials (CBOM)
 tools across hundreds of repositories,
 `pqc-org-triage` narrows the scope to the specific repositories
-that require immediate attention.
+with matched indicators for further review.
 
 ---
 
@@ -60,13 +61,27 @@ uvx pqc-org-triage analytics-toolworks
 uvx pqc-org-triage analytics-toolworks --write
 ```
 
+## Match Evidence
+
+The `crypto_locations` report field records repository-relative paths,
+one-based line numbers, and matched text.
+Use it to distinguish application code from documentation,
+comments, detection rules, and test fixtures.
+
+The scanner itself remains included by default.
+Its own patterns and examples can produce HIGH results;
+review their context before deciding whether to exclude it.
+
+`status: OK` means the scan completed without a reported error.
+It does **NOT** certify full coverage, security, or PQC readiness.
+
 ## Triage Tiers
 
-| Priority Tier                    | Trigger Condition                                                                                                      | Recommended Next Action                                                                                                                              |
-| :------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`HIGH (Crypto Found)`**        | Source files contain asymmetric primitives (`RSA`, `ECDSA`, `ECDH`, `Ed25519`, `X25519`) or embedded PEM private keys. | Generate a formal CycloneDX 1.6 CBOM (e.g., via IBM CBOMkit) and prioritize hybrid key exchange (`X25519MLKEM768`) for long-lived confidential data. |
-| **`MEDIUM (Update CI Runtime)`** | No direct asymmetric primitives matched, but `.github/workflows/*.yml` pins language runtimes.                         | Verify CI workflows and base containers target PQC-ready runtimes (Python 3.12+ / `cryptography >= 48`, Node 24.7+, JDK 24+, .NET 10, Rust 1.89+).   |
-| **`LOW (No Crypto/CI Found)`**   | No direct asymmetric primitives or pinned CI runtimes detected.                                                        | Maintain standard automated dependency updates.                                                                                                      |
+| Priority Tier                    | Trigger Condition                                                                                                                                                                     | Recommended Next Action                                                                                                                              |
+| :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`HIGH (Crypto Found)`**        | Inspected files contain matching algorithm names or private-key headers, including possible documentation and test fixtures. Matches do not confirm vulnerable usage or exposed keys. | Generate a formal CycloneDX 1.6 CBOM (e.g., via IBM CBOMkit) and prioritize hybrid key exchange (`X25519MLKEM768`) for long-lived confidential data. |
+| **`MEDIUM (Review CI Runtime)`** | No direct asymmetric primitives matched, but `.github/workflows/*.yml` pins language runtimes.                                                                                        | Verify CI workflows and base containers target PQC-ready runtimes (Python 3.12+ / `cryptography >= 48`, Node 24.7+, JDK 24+, .NET 10, Rust 1.89+).   |
+| **`LOW (No Patterns Matched)`**  | No configured crypto or CI runtime patterns matched in the inspected files. This does not establish PQC readiness or absence of cryptography.                                         | Review dependencies, deployed runtimes, external services, and scan limitations; use deeper analysis where cryptography is expected.                 |
 
 ---
 

@@ -19,8 +19,9 @@ width="110">
 A fast, zero-dependency command-line tool that
 discovers repositories across GitHub accounts and organizations,
 performs ephemeral shallow clones in parallel,
-and triages codebases for
-**Post-Quantum Cryptography (PQC)** migration readiness.
+and identifies text patterns for
+**Post-Quantum Cryptography (PQC)** migration review.
+It does **NOT** certify PQC readiness.
 
 ## Overview & Purpose
 
@@ -91,14 +92,18 @@ curl -LsSf https://astral.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh | iex"
 ```
 
-Ensure Python 3.15 is available; `uv` will automatically download a compatible Python runtime if one is not already installed.
+Ensure Python 3.15 is available;
+`uv` will automatically download a compatible Python runtime
+if one is not already installed.
 
 ### 2. Install and Authenticate the GitHub CLI (`gh`)
 
 `pqc-org-triage` relies on your local `gh` session
 to list repositories and perform shallow clones.
 
-1. Install `gh` from [://github.com](https://://github.com/) (or via `brew install gh`, `winget install GitHub.cli`, or your Linux package manager).
+1. Install `gh` from [GitHub CLI](https://cli.github.com/)
+   (or via `brew install gh`, `winget install GitHub.cli`,
+   or your Linux package manager).
 
 2. Authenticate your account:
 
@@ -106,24 +111,32 @@ to list repositories and perform shallow clones.
 gh auth login
 ```
 
-If scanning private organization repositories, ensure your token includes the `repo` and `read:org` scopes.
+If scanning private organization repositories,
+ensure your token includes the `repo` and `read:org` scopes.
 
-## Finding Your Account or Organization Name
+<details>
+<summary>Finding Your Account or Organization Name</summary>
 
-Pass the exact GitHub **handle (slug)** (not the display name)
-as the target argument:
+Pass the exact GitHub **handle (slug)**
+(not the display name) as the target argument:
 
-- **Personal GitHub Account:** Your handle is the username shown in your profile URL (`https://github.com<username>`), or found by running:
+- **Personal GitHub Account:** Your handle is the username shown
+  in your profile URL (`https://github.com/<username>`),
+  or found by running:
 
 ```shell
 gh api user --jq .login
 ```
 
-- **GitHub Organization:** Your organization's slug is the identifier in its GitHub URL (`https://github.com<organization-slug>`), or listed via:
+- **GitHub Organization:** Your organization's slug is the identifier
+  in its GitHub URL (`https://github.com/<organization-slug>`),
+  or listed via:
 
 ```shell
 gh org list
 ```
+
+</details>
 
 ## Usage
 
@@ -134,13 +147,11 @@ a triage summary to the terminal without creating any files on disk:
 
 ```shell
 # Scan a single personal account or organization
-uvx --from git+https://github.com<your-username>/pqc-org-triage pqc-org-triage <target-handle>
+uvx pqc-org-triage <target-handle>
 
 # Scan multiple accounts and organizations in a single run
-uvx --from git+https://github.com<your-username>/pqc-org-triage pqc-org-triage <username> <org-one> <org-two>
+uvx pqc-org-triage <username> <org-one> <org-two>
 ```
-
-If published to PyPI, omit `--from git+...` and invoke `uvx pqc-org-triage <target-handle>` directly.
 
 ### 2. Save CSV and JSON Reports (`--write`)
 
@@ -148,7 +159,7 @@ Pass `--write` to export sorted CSV and JSON reports
 into your **current working directory**:
 
 ```bash
-uvx --from git+https://github.com<your-username>/pqc-org-triage pqc-org-triage <target-handle> --write
+uvx pqc-org-triage <target-handle> --write
 ```
 
 **Single-target runs** write `<target-handle>_pqc_triage_report.csv`
@@ -162,7 +173,7 @@ do not overwrite earlier results.
 For automated pipelines or `jq` filtering without writing files to disk:
 
 ```shell
-uvx --from git+https://github.com<your-username>/pqc-org-triage pqc-org-triage <target-handle> --stdout-json | jq '.[] | select(.priority | startswith("HIGH"))'
+uvx pqc-org-triage <target-handle> --stdout-json | jq '.[] | select(.priority | startswith("HIGH"))'
 ```
 
 ## Command-Line Reference
@@ -188,6 +199,20 @@ Options:
   --json PATH           Custom output JSON path (implies --write unless --dry-run is set)
 ```
 
+## Match Evidence
+
+Reports include `crypto_hits` and `crypto_locations`.
+Each location contains a repository-relative file path,
+a one-based line number, and the matched text.
+
+Use these locations to distinguish application code from
+documentation, comments, detection rules, and test fixtures.
+Locations identify matches in the scanned checkout;
+line numbers may change in later revisions.
+
+`status: OK` means the scan completed without a reported error.
+It does **NOT** certify full coverage, security, or PQC readiness.
+
 ## Interpreting Results & Recommended Next Steps
 
 Repositories are automatically sorted into three actionable tiers:
@@ -196,10 +221,23 @@ Repositories are automatically sorted into three actionable tiers:
 
 ### HIGH Signifies
 
-Source files or configuration assets contain explicit references
-to quantum-vulnerable asymmetric algorithms
-(`RSA`, `ECDSA`, `ECDH`, `Ed25519`, `X25519`) or
-embedded private key blocks.
+Inspected files contain text matching configured algorithm names
+or private-key headers.
+
+**HIGH is a review signal**, NOT confirmation of vulnerable cryptography
+or an exposed private key.
+Matches may occur in application code,
+documentation, comments, detection rules, or test fixtures.
+Verify the context before deciding on remediation.
+
+The scanner's own repository is included by default and can receive
+HIGH because its rules, documentation, and tests contain these patterns.
+After reviewing those matches, you can explicitly omit it,
+for example:
+
+```shell
+uvx pqc-org-triage analytics-toolworks --exclude analytics-toolworks/pqc-org-triage
+```
 
 ### What to do next for HIGH
 
@@ -218,7 +256,7 @@ embedded private key blocks.
 3. **Remove hardcoded keys:** Rotate and purge any
    committed private key files immediately.
 
-### 2. `MEDIUM (Update CI Runtime)`
+### 2. `MEDIUM (Review CI Runtime)`
 
 ### MEDIUM Signifies
 
@@ -240,16 +278,27 @@ Upgrade CI workflows and base container images to PQC-capable runtime baselines:
 - **Rust:** Rust 1.89+ with `rustls >= 0.23.27`
   (`aws-lc-rs` crypto provider)
 
-### 3. `LOW (No Crypto/CI Found)`
+### 3. `LOW (No Patterns Matched)`
 
 ### LOW Signifies
 
-No direct asymmetric primitives or pinned CI runtime configurations were detected.
+The configured crypto and CI runtime patterns produced no matches
+in the files inspected.
+
+LOW does **NOT establish PQC readiness**, **absence of cryptography**,
+or **absence of vulnerabilities**.
+Matches can be missed because of unsupported syntax, excluded directories,
+file-size limits, unreadable files, or cryptography supplied by dependencies
+and external services.
 
 ### What to do next for LOW
 
-No immediate cryptographic refactoring is required;
-maintain standard dependency hygiene via Dependabot or Renovate.
+Review the application's dependencies, deployed runtimes,
+and external services before drawing conclusions about PQC readiness.
+
+Use deeper analysis where cryptography is expected,
+and maintain routine dependency updates for example,
+via Dependabot or Renovate.
 
 ---
 

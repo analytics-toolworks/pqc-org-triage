@@ -1,0 +1,6 @@
+priority,owner,repo,language,crypto_hits,ci_runtimes,pushed_at,url,status
+HIGH (Crypto Found),analytics-toolworks,analytics-toolworks/pqc-org-triage,Python,"BEGIN EC PRIVATE KEY, BEGIN OPENSSH PRIVATE KEY, BEGIN RSA PRIVATE KEY, ECDH, ECDSA, Ed25519, RSA, X25519",None,2026-12-04T11:15:31Z,https://github.com/analytics-toolworks/pqc-org-triage,OK
+LOW (No Patterns Matched),analytics-toolworks,analytics-toolworks/.github,PowerShell,None,None,2026-11-10T17:15:51Z,https://github.com/analytics-toolworks/.github,OK
+LOW (No Patterns Matched),analytics-toolworks,analytics-toolworks/eda-vizkit,Python,None,None,2026-12-01T04:12:40Z,https://github.com/analytics-toolworks/eda-vizkit,OK
+LOW (No Patterns Matched),analytics-toolworks,analytics-toolworks/ml-vizkit,Python,None,None,2026-12-01T09:44:32Z,https://github.com/analytics-toolworks/ml-vizkit,OK
+LOW (No Patterns Matched),analytics-toolworks,analytics-toolworks/tidy-gmail,Python,None,None,2026-11-21T16:07:24Z,https://github.com/analytics-toolworks/tidy-gmail,OK
