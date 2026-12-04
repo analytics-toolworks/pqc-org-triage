@@ -13,6 +13,62 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- Evidence categories to distinguish vendored code, dependency metadata,
+  documentation, tests, fixtures, project configuration, and other files.
+- Clone error classification and attempt counts in CSV and JSON reports.
+- Bounded retries with exponential backoff for transient network failures.
+- `--retry-errors` option to rescan failed repositories from a previous JSON
+  report without repeating successful scans.
+- Separate output filenames for retry reports to preserve original results.
+- Regression tests based on observations from a 405-repository assessment.
+- Classification of incompatible checkout paths, including filenames
+  that cannot be checked out on Windows filesystems.
+- Actionable terminal recovery guidance for failed repository scans.
+
+### Changed
+
+- Improved text file filtering to exclude known binary formats,
+  invalid UTF-8 content, and unexpected control characters.
+- Improved clone failure handling without exposing potentially sensitive
+  subprocess error messages.
+
+### Fixed
+
+- Prevented raw-text crypto matching in recognized binary formats
+  and content rejected by the text filters, reducing irrelevant
+  matches from images, documents, databases, and compiled artifacts.
+- Applied repository exclusions when retrying failed repositories.
+
+### Security
+
+- Classify clone failures without exposing raw subprocess diagnostics.
+
+### Compatibility
+
+- CSV and JSON reports now include `evidence_categories`,
+  `error_category`, and `clone_attempts`.
+- CSV consumers should read columns by header name.
+- Binary and text-encoding filters can reduce matches compared
+  with earlier releases. Fewer matches do not establish improved
+  PQC readiness.
+- Retry reports contain only retried repositories; they do not
+  merge with the original report.
+
+### Notes
+
+- Evidence categories are heuristic and do not establish actual cryptographic use.
+- Existing triage priority classifications remain unchanged.
+- Rate-limit detection is heuristic.
+- The scanner remains dependency-free and dry-run by default.
+- Repositories containing Windows-incompatible filenames (e.g. containing colons)
+  may require scanning from Linux or WSL using its Linux filesystem.
+
+---
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
@@ -226,7 +282,8 @@ And delete the associated GitHub Release if available.
 
 ## Links
 
-[Unreleased]: https://github.com/analytics-toolworks/pqc-org-triage/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/analytics-toolworks/pqc-org-triage/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/analytics-toolworks/pqc-org-triage/releases/tag/v0.3.0
 [0.2.0]: https://github.com/analytics-toolworks/pqc-org-triage/releases/tag/v0.2.0
 [0.1.0]: https://github.com/analytics-toolworks/pqc-org-triage/releases/tag/v0.1.0
 

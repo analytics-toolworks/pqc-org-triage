@@ -34,7 +34,7 @@ build-backend = "hatchling.build"
 # === 1. PROJECT IDENTITY ===
 name = "pqc-org-triage"
 dynamic = ["version"]  # WHY: Version is computed from git tags at build time.
-description = "Parallel GitHub organization & account scanner for Post-Quantum Cryptography (PQC) readiness and CI runtime auditing."
+description = "Parallel GitHub repository triage for post-quantum cryptography (PQC) migration review."
 readme = "README.md"
 
 # === 2. PROJECT ATTRIBUTION ===
@@ -60,7 +60,7 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.15",
-  "Topic :: Communications :: Email",
+  "Topic :: Security :: Cryptography",
   "Topic :: Utilities",
   "Typing :: Typed",
 ]
@@ -109,7 +109,7 @@ docs = [
 # WHY: Version is derived from git tags at build time.
 version.source = "vcs"
 # Used when no git tags are present. Keep in sync with CITATION.cff.
-version.fallback-version = "0.2.0"
+version.fallback-version = "0.3.0"
 # WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
 version.search_parent_directories = true
 version.tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"

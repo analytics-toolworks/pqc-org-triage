@@ -65,9 +65,11 @@ they own or have explicit authorization to audit.
 ### Safe-by-Default Execution
 
 By default, the tool runs in **dry-run mode**,
-printing a summary to the terminal
-without writing any files to disk.
-Local report generation requires passing `--write` explicitly,
+printing a summary without saving report files.
+Scanning still creates temporary shallow clones and attempts
+to remove them afterward.
+Report generation requires `--write`, `--csv`, or `--json`,
+unless `--dry-run` is explicitly set,
 and generated reports should be stored securely
 (never committed to public repositories)
 as they inventory cryptographic surface areas.
@@ -143,7 +145,7 @@ gh org list
 ### 1. Preview Results (Safe Dry Run, the Default)
 
 Running the tool with one or more handles prints progress and
-a triage summary to the terminal without creating any files on disk:
+a triage summary to the terminal without saving report files:
 
 ```shell
 # Scan a single personal account or organization
@@ -194,6 +196,53 @@ For automated pipelines or `jq` filtering without writing files to disk:
 uvx pqc-org-triage <target-handle> --stdout-json | jq '.[] | select(.priority | startswith("HIGH"))'
 ```
 
+### 4. Retry Failed Repositories
+
+Rescan only repositories marked `ERROR` in a previous JSON report:
+
+```shell
+uvx pqc-org-triage --retry-errors previous_report.json --write
+```
+
+Do not supply account or organization names with `--retry-errors`.
+The retry report contains only the repositories selected for retry;
+it does not merge results into the original report.
+
+Default output filenames are `retry_pqc_triage_report.csv`
+and `retry_pqc_triage_report.json`.
+Use a different `--out-dir` for each retry run
+if you want to preserve earlier retry reports.
+
+Recognized transient network failures receive up to three clone
+attempts, with waits of two and four seconds between attempts.
+Detected rate-limit, authentication, and unknown clone failures
+are not automatically retried.
+
+Review `error_category`, resolve the underlying problem, and retry.
+Error categories are heuristic; they do not prove the cause.
+
+#### Incompatible Checkout Paths
+
+The `checkout_incompatible_path` category indicates that Git
+reported an invalid path during checkout.
+
+Some repositories contain filenames that are valid on Linux
+but incompatible with Windows filesystems.
+For example, Windows does not allow colons (:) in file names which
+are common in Swift files (used on macOS).
+
+On Windows, use Linux or Windows Subsystem for Linux (WSL)
+to retry affected repositories.
+When using WSL, ensure temporary clones are created on the
+Linux filesystem rather than a mounted Windows drive
+such as `/mnt/c`.
+
+Authenticate the GitHub CLI within the Linux environment
+before retrying private repositories.
+
+Repeating the scan on the same incompatible filesystem
+may not resolve the error.
+
 ## Command-Line Reference
 
 ```text
@@ -210,12 +259,65 @@ Options:
   --include-forks       Include forked repositories (excluded by default)
   --include-archived    Include archived repositories (excluded by default)
   --exclude [REPOS ...] Skip specific repositories by name or 'owner/repo' slug
+  --retry-errors PATH   Rescan ERROR repositories from a previous JSON report
   --limit N             Maximum repositories to fetch per owner (default: 1000)
   -w, --workers N       Concurrent shallow-clone workers (default: 8)
   -o, --out-dir PATH    Target directory when --write is used (default: current directory)
   --csv PATH            Custom output CSV path (implies --write unless --dry-run is set)
   --json PATH           Custom output JSON path (implies --write unless --dry-run is set)
 ```
+
+## Scan Scope and Filtering
+
+Crypto matching inspects eligible UTF-8 text files up to 512 KiB.
+It skips configured dependency/build directories, symbolic links,
+known binary extensions, files containing NUL bytes,
+invalid UTF-8, and certain control characters.
+
+Images, PDFs, Office documents, databases, archives, and compiled
+artifacts are not decoded or analyzed.
+Their exclusion reduces irrelevant raw-byte matches;
+it does not establish that they contain
+no cryptography or sensitive material.
+
+Eligible vendored code and dependency metadata remain in scope.
+For example, `vendor/` is inspected, while `node_modules/` is excluded.
+A dependency name, lockfile entry, or documentation example can match
+without demonstrating cryptographic use by the application.
+
+These filters apply to crypto matching.
+CI runtime extraction separately inspects workflow files.
+
+## Evidence Categories
+
+The `evidence_categories` field summarizes path-based categories
+across a repository's crypto matches:
+
+| Category                | Meaning                                                                           |
+| :---------------------- | :-------------------------------------------------------------------------------- |
+| `vendored`              | Matches under recognized vendor directories.                                      |
+| `dependency_metadata`   | Matches in recognized manifests or lockfiles.                                     |
+| `test_or_fixture`       | Matches in recognized test or fixture paths.                                      |
+| `documentation`         | Matches in recognized documentation paths or formats.                             |
+| `project_configuration` | Matches under `.github` or `.security`, unless another category takes precedence. |
+| `other`                 | Matches not assigned to the categories above.                                     |
+| `None`                  | No crypto match locations were recorded.                                          |
+
+Categories are heuristic, repository-level summaries.
+They do not identify verified production usage or change priority:
+a match in any category can produce HIGH.
+Use `crypto_locations` to inspect individual matches.
+
+## Error Diagnostics
+
+Reports include `error_category` and `clone_attempts`.
+The attempt count includes the initial clone attempt.
+Recognized clone error categories include `transient_network`,
+`rate_limit`, `access_or_authentication`, and `unknown_clone_failure`.
+Filesystem errors may use an exception name.
+
+Clone diagnostics omit raw subprocess error messages.
+Categories help guide investigation but do not establish a definitive cause.
 
 ## Match Evidence
 

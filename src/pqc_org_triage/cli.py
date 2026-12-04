@@ -13,6 +13,7 @@ Options:
   --include-forks       Include forked repositories (excluded by default)
   --include-archived    Include archived repositories (excluded by default)
   --exclude [REPOS ...] Skip specific repositories by name or 'owner/repo' slug
+  --retry-errors PATH   Scan only repositories marked ERROR in a prior JSON report
   --limit N             Maximum repositories to fetch per owner (default: 1000)
   -w, --workers N       Concurrent shallow-clone workers (default: 8)
   -o, --out-dir PATH    Target directory when --write is used (default: current directory)
@@ -24,6 +25,7 @@ Options:
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import tomllib
 
@@ -87,6 +89,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Repository names or 'owner/repo' slugs to skip",
     )
     parser.add_argument(
+        "--retry-errors",
+        type=Path,
+        help="Scan only ERROR repositories listed in a prior JSON report",
+    )
+    parser.add_argument(
         "--limit",
         type=int,
         default=None,
@@ -143,7 +150,9 @@ def main() -> None:
     args = parser.parse_args()
     log_stream = sys.stderr if args.stdout_json else sys.stdout
 
-    config = load_config(args.config, bool(args.owners))
+    config = load_config(
+        args.config, bool(args.owners) or args.retry_errors is not None
+    )
 
     raw_owners: list[str] = list(args.owners)
     if personal := config.get("personal_account"):
@@ -151,7 +160,7 @@ def main() -> None:
     raw_owners.extend(config.get("organizations", []))
     owners = list(dict.fromkeys(raw_owners))
 
-    if not owners:
+    if not owners and args.retry_errors is None:
         parser.error(
             "Provide at least one GitHub username/organization on the command line "
             "(e.g., `pqc-org-triage my-org`) or pass `-c targets.toml`."
@@ -165,6 +174,8 @@ def main() -> None:
         else config.get("max_repos_per_owner", 1000)
     )
     workers = args.workers if args.workers is not None else config.get("workers", 8)
+    if workers < 1:
+        parser.error("--workers must be positive")
     excluded = set(args.exclude) | set(config.get("exclude_repos", []))
 
     write_enabled = not args.dry_run and (
@@ -172,22 +183,54 @@ def main() -> None:
     )
 
     prefix = f"{owners[0]}_" if len(owners) == 1 else ""
+    if args.retry_errors is not None:
+        prefix += "retry_"
     csv_path = args.csv or (args.out_dir / f"{prefix}pqc_triage_report.csv")
     json_path = args.json or (args.out_dir / f"{prefix}pqc_triage_report.json")
 
     all_repos: list[dict] = []
+    if args.retry_errors is not None:
+        if owners:
+            parser.error(
+                "--retry-errors cannot be combined with owners or configured targets"
+            )
+        try:
+            previous = json.loads(args.retry_errors.read_text(encoding="utf-8"))
+            keys = ("owner", "repo", "language", "pushed_at", "url")
+            all_repos = [
+                {key: row[key] for key in keys}
+                for row in previous
+                if row["priority"] == "ERROR"
+            ]
+            if any(
+                not isinstance(row["repo"], str)
+                or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", row["repo"])
+                or row["repo"].split("/")[1] in {".", ".."}
+                for row in all_repos
+            ):
+                raise ValueError("Invalid repository slug")
+            all_repos = list({row["repo"].lower(): row for row in all_repos}.values())
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            parser.error(f"Invalid retry report: {type(error).__name__}")
+        if write_enabled and args.retry_errors.resolve() in {
+            csv_path.resolve(),
+            json_path.resolve(),
+        }:
+            parser.error("Retry output must not overwrite the original report")
     for owner in owners:
         print(f"Fetching repositories for: {owner}...", file=log_stream)
         repos = list_repos(owner, include_forks, include_archived, limit)
-        if excluded:
-            repos = [
-                r
-                for r in repos
-                if r["repo"] not in excluded
-                and r["repo"].split("/")[-1] not in excluded
-            ]
         print(f"  -> Found {len(repos)} matching repositories.", file=log_stream)
         all_repos.extend(repos)
+
+    if excluded:
+        excluded_normalized = {name.lower() for name in excluded}
+        all_repos = [
+            repo
+            for repo in all_repos
+            if repo["repo"].lower() not in excluded_normalized
+            and repo["repo"].rsplit("/", 1)[-1].lower() not in excluded_normalized
+        ]
 
     total = len(all_repos)
     if total == 0:

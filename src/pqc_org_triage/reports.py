@@ -26,6 +26,9 @@ CSV_FIELDNAMES: list[str] = [
     "pushed_at",
     "url",
     "status",
+    "error_category",
+    "clone_attempts",
+    "evidence_categories",
 ]
 
 
@@ -63,6 +66,24 @@ def print_summary(
     for label in [PRIORITY_HIGH, PRIORITY_MEDIUM, PRIORITY_LOW, PRIORITY_ERROR]:
         if counts[label]:
             print(f"  {label:<28} {counts[label]}", file=stream)
+
+    error_repos = [r for r in results if r["priority"] == PRIORITY_ERROR]
+    if error_repos:
+        print("\n=== Repositories Requiring Scan Recovery ===", file=stream)
+        for r in error_repos:
+            category = r.get("error_category", "unknown")
+            print(f"  - {r['repo']}: {category}", file=stream)
+
+        if any(
+            r.get("error_category") == "checkout_incompatible_path" for r in error_repos
+        ):
+            print(
+                "\nSome repository paths are incompatible with the local filesystem.\n"
+                "On Windows, retry using Linux or Windows Subsystem for Linux (WSL).\n"
+                "Use the WSL Linux filesystem, not a mounted Windows drive.\n"
+                "Repeating the scan on the same filesystem may not resolve the error.",
+                file=stream,
+            )
 
     high_repos = [r for r in results if r["priority"] == PRIORITY_HIGH]
     if high_repos:

@@ -11,7 +11,7 @@ message: "If you use this project, please cite it using the information in CITAT
 type: software
 
 title: "pqc-org-triage"
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-12-04"
 
 authors:
@@ -26,20 +26,26 @@ license: MIT
 
 abstract: |
   pqc-org-triage is an open-source, zero-dependency Python command-line
-  utility for parallel discovery and triage of GitHub accounts and
-  organizations for post-quantum cryptography (PQC) readiness. It uses
-  the authenticated GitHub CLI to perform ephemeral shallow clones,
-  identifies quantum-vulnerable asymmetric cryptographic primitives
-  (such as RSA, ECDSA, ECDH, Ed25519, and X25519) alongside pinned CI/CD
-  runtime versions, and generates prioritized CSV and JSON reports to
-  guide Cryptographic Bill of Materials (CBOM) assessments and NIST PQC
-  migration planning.
+  utility for repository discovery and parallel triage across GitHub
+  accounts and organizations to support post-quantum cryptography (PQC)
+  migration planning. It uses the authenticated GitHub CLI to perform
+  ephemeral shallow clones, identifies text patterns associated with
+  quantum-vulnerable asymmetric cryptographic primitives and pinned
+  CI/CD runtime versions, categorizes match evidence by provenance,
+  and generates prioritized CSV and JSON reports to guide Cryptographic
+  Bill of Materials (CBOM) assessments and NIST PQC migration planning.
+  The utility supports bounded retries for transient clone failures
+  and selective rescanning of failed repositories.
+  Triage results do not establish PQC readiness.
 
 keywords:
   - post-quantum-cryptography
   - pqc
   - post-quantum-readiness
   - pqr
+  - cryptographic-inventory
+  - crypto-agility
+  - repository-triage
   - cbom
   - security
   - automation

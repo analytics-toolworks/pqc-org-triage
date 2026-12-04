@@ -1,5 +1,6 @@
 """Detection patterns, file filtering rules, and triage priority classification."""
 
+from pathlib import PurePosixPath
 import re
 
 # Quantum-vulnerable asymmetric algorithms and embedded private key headers
@@ -19,7 +20,7 @@ CI_VERSION_PATTERNS: dict[str, re.Pattern[str]] = {
     "rust": re.compile(r"toolchain:\s*['\"]?([a-zA-Z0-9._-]+)"),
 }
 
-# Vendor, build, and virtual environment directories skipped during scans
+# Build and virtual environment directories skipped during scans
 SKIP_DIRS: set[str] = {
     ".git",
     "node_modules",
@@ -31,8 +32,72 @@ SKIP_DIRS: set[str] = {
     "venv",
 }
 
-# Skip large generated or binary-like assets (512 KB cap)
+# Maximum size of inspected files (512 KB cap)
 MAX_FILE_BYTES: int = 512 * 1024
+
+# Binary formats are not suitable for raw text-pattern inspection.
+BINARY_SUFFIXES = frozenset(
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".ico",
+        ".pdf",
+        ".docx",
+        ".xlsx",
+        ".pptx",
+        ".wasm",
+        ".db",
+        ".sqlite",
+        ".sqlite3",
+        ".exe",
+        ".dll",
+        ".so",
+        ".dylib",
+        ".zip",
+        ".gz",
+        ".jar",
+        ".pyc",
+        ".o",
+        ".a",
+    }
+)
+
+
+def evidence_category(relative_path: str) -> str:
+    """Describe path-based provenance, not verified cryptographic use."""
+    path = PurePosixPath(relative_path.lower())
+    parts = set(path.parts[:-1])
+    if parts & {"vendor", "vendored", "third_party", "third-party"}:
+        return "vendored"
+    if path.name in {
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "yarn.lock",
+        "uv.lock",
+        "cargo.lock",
+        "poetry.lock",
+        "go.sum",
+        "pom.xml",
+        "go.mod",
+        "pyproject.toml",
+        "package.json",
+        "cargo.toml",
+        "requirements.txt",
+    }:
+        return "dependency_metadata"
+    if parts & {"test", "tests", "fixtures", "testdata"} or path.name.startswith(
+        "test_"
+    ):
+        return "test_or_fixture"
+    if parts & {"docs", "documentation"} or path.suffix in {".md", ".rst"}:
+        return "documentation"
+    if parts & {".github", ".security"}:
+        return "project_configuration"
+    return "other"
+
 
 PRIORITY_HIGH = "HIGH (Crypto Found)"
 PRIORITY_MEDIUM = "MEDIUM (Review CI Runtime)"

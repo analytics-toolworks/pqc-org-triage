@@ -40,7 +40,9 @@ with matched indicators for further review.
 ### Run a Safe Dry Run (Default)
 
 By default, `pqc-org-triage` prints a terminal summary
-without writing any files to disk:
+without saving report files.
+Scanning creates temporary shallow clones and
+attempts to remove them afterward:
 
 ```shell
 uvx pqc-org-triage <target-handle>
@@ -79,6 +81,57 @@ or save reports outside the repository with `--out-dir`.
 
 `.gitignore` will not affect files already staged or tracked.
 
+## Scan Scope and Filtering
+
+Crypto matching inspects eligible UTF-8 text files up to 512 KiB.
+It skips configured dependency/build directories, symbolic links,
+known binary extensions, files containing NUL bytes,
+invalid UTF-8, and certain control characters.
+
+Images, PDFs, Office documents, databases, archives, and compiled
+artifacts are not decoded or analyzed. Their exclusion reduces
+irrelevant raw-byte matches; it does not establish that they contain
+no cryptography or sensitive material.
+
+Eligible vendored code and dependency metadata remain in scope.
+For example, `vendor/` is inspected, while `node_modules/` is excluded.
+A dependency name, lockfile entry, or documentation example can match
+without demonstrating cryptographic use by the application.
+
+These filters apply to crypto matching. CI runtime extraction
+separately inspects workflow files.
+
+## Evidence Categories
+
+The `evidence_categories` field summarizes path-based categories
+across a repository's crypto matches:
+
+| Category                | Meaning                                                                           |
+| :---------------------- | :-------------------------------------------------------------------------------- |
+| `vendored`              | Matches under recognized vendor directories.                                      |
+| `dependency_metadata`   | Matches in recognized manifests or lockfiles.                                     |
+| `test_or_fixture`       | Matches in recognized test or fixture paths.                                      |
+| `documentation`         | Matches in recognized documentation paths or formats.                             |
+| `project_configuration` | Matches under `.github` or `.security`, unless another category takes precedence. |
+| `other`                 | Matches not assigned to the categories above.                                     |
+| `None`                  | No crypto match locations were recorded.                                          |
+
+Categories are heuristic, repository-level summaries.
+They do not identify verified production usage or change priority:
+a match in any category can produce HIGH.
+Use `crypto_locations` to inspect individual matches.
+
+## Error Diagnostics
+
+Reports include `error_category` and `clone_attempts`.
+The attempt count includes the initial clone attempt.
+Recognized clone error categories include `transient_network`,
+`rate_limit`, `access_or_authentication`, and `unknown_clone_failure`.
+Filesystem errors may use an exception name.
+
+Clone diagnostics omit raw subprocess error messages.
+Categories help guide investigation but do not establish a definitive cause.
+
 ## Match Evidence
 
 The `crypto_locations` report field records repository-relative paths,
@@ -105,7 +158,26 @@ They do not measure vulnerability severity or certify PQC readiness.
 | **`LOW (No Patterns Matched)`**  | No configured crypto or CI runtime patterns matched in the inspected files. This does not establish absence of cryptography or PQC readiness.                          | Review scan limitations, dependencies, and external services. Where cryptography is expected, use deeper code, dependency, or configuration analysis before drawing conclusions.                                                                                                                                    |
 | **`ERROR`**                      | A reported clone or scan error prevented assessment of the repository.                                                                                                 | Review `status`, resolve access or filesystem problems, and rerun the scan before interpreting the repository's results.                                                                                                                                                                                            |
 
----
+## Retry Failed Repositories
+
+To rescan only ERROR entries from a saved JSON report:
+
+```shell
+uvx pqc-org-triage --retry-errors previous_report.json --write
+```
+
+Do not provide account or organization names with this option.
+The new report contains only retried repositories and does not
+merge with the original report.
+
+Default retry outputs are `retry_pqc_triage_report.csv`
+and `retry_pqc_triage_report.json`.
+Use a separate `--out-dir` to preserve outputs from multiple retry runs.
+
+Recognized transient network failures receive up to three clone
+attempts.
+Rate-limit and authentication failures require review
+before another run.
 
 ## Architecture & Module Map
 

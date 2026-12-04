@@ -89,15 +89,6 @@
 # ============================================================
 
 # ============================================================
-# === SECTION: CUSTOM ===
-# ============================================================
-
-*_pqc_triage_report.csv
-*_pqc_triage_report.json
-pqc_triage_report.csv
-pqc_triage_report.json
-
-# ============================================================
 # === SECTION: UNIVERSAL ===
 # ============================================================
 
@@ -362,17 +353,15 @@ coverage/
 lake-packages/
 /docbuild/
 
-
 # ============================================================
 # === SECTION: CUSTOM GENERATED ARTIFACTS ===
 # ============================================================
 
-# === Generated files for supported repositories ===
+*_pqc_triage_report.csv
+*_pqc_triage_report.json
+pqc_triage_report.csv
+pqc_triage_report.json
 
-# WHY: Generated analytics and guide-context artifacts should be rebuilt rather
-# than committed.
-# NOTE: These entries are harmless in repositories that do not generate them.
-docs/assets/data/view-analytics.json
-docs/assets/data/guide-context.json
-# marimo WASM export; built at deploy time, not committed
-docs/app/
+reports/
+local-reports/
+output/
