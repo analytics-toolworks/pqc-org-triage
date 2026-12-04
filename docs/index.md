@@ -181,10 +181,14 @@ before another run.
 
 ## Architecture & Module Map
 
-- **`pqc_org_triage.cli`**: Argument parsing, optional TOML configuration loading (`targets.toml`), and execution orchestration.
-- **`pqc_org_triage.scanner`**: GitHub CLI repository enumeration, ephemeral shallow cloning, and `ThreadPoolExecutor` scanning.
-- **`pqc_org_triage.rules`**: Compiled regex patterns, directory exclusions, and priority classification logic.
-- **`pqc_org_triage.reports`**: Priority sorting, CSV/JSON file serialization, and terminal summary output.
+- **`pqc_org_triage.cli`**: Argument parsing, optional TOML
+  configuration loading (`targets.toml`), and execution orchestration.
+- **`pqc_org_triage.scanner`**: GitHub CLI repository enumeration,
+  ephemeral shallow cloning, and `ThreadPoolExecutor` scanning.
+- **`pqc_org_triage.rules`**: Compiled regex patterns,
+  directory exclusions, and priority classification logic.
+- **`pqc_org_triage.reports`**: Priority sorting, CSV/JSON file serialization,
+  and terminal summary output.
 
 See the [API Reference](api.md) for auto-generated module and function documentation.
 

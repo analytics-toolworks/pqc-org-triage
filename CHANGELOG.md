@@ -207,8 +207,7 @@ uv self update
 uvx cffconvert --validate
 npx markdownlint-cli2 --fix
 
-uvx gha-tools autoupdate --pin=all --write .github/workflows
-
+uvx gha-tools@latest autoupdate --pin=all --write .github/workflows
 uvx zizmor@latest .github/ --fix
 # 1 informational or suppressed are still okay
 ```

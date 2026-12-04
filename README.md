@@ -228,8 +228,9 @@ reported an invalid path during checkout.
 
 Some repositories contain filenames that are valid on Linux
 but incompatible with Windows filesystems.
-For example, Windows does not allow colons (:) in file names which
-are common in Swift files (used on macOS).
+For example, Windows does not allow colons (:) in filenames.
+These can occur in generated Swift documentation on macOS
+and in files containing Windows download metadata.
 
 On Windows, use Linux or Windows Subsystem for Linux (WSL)
 to retry affected repositories.
@@ -510,8 +511,9 @@ via Dependabot or Renovate.
 
 ## Releases
 
-- [GitHub Releases](https://github.com) (includes `.whl`, `.tar.gz`, `sbom.spdx.json`, and `sbom.cdx.json`)
-- [PyPI](https://pypi.org)
+- [GitHub Releases](https://github.com/analytics-toolworks/pqc-org-triage/releases)
+   (includes `.whl`, `.tar.gz`, `sbom.spdx.json`, and `sbom.cdx.json`)
+- [PyPI](https://pypi.org/project/pqc-org-triage/)
 
 ## Resources
 

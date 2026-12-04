@@ -32,7 +32,7 @@ build-backend = "hatchling.build"
 [project]
 
 # === 1. PROJECT IDENTITY ===
-name = "pqc-org-triage"
+name = "pqc-org-triage" # CUSTOM: Package distribution name (use lowercase and dashes).
 dynamic = ["version"]  # WHY: Version is computed from git tags at build time.
 description = "Parallel GitHub repository triage for post-quantum cryptography (PQC) migration review."
 readme = "README.md"
@@ -66,6 +66,8 @@ classifiers = [
 ]
 
 # === 4. PROJECT RUNTIME ===
+# REQ: Keep runtime dependencies minimal.
+# OBS: This toolkit uses only the Python standard library.
 dependencies = []
 
 # === 5. PROJECT URLS ===
