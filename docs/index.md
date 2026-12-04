@@ -61,6 +61,24 @@ uvx pqc-org-triage analytics-toolworks
 uvx pqc-org-triage analytics-toolworks --write
 ```
 
+Reports default to the current working directory.
+If that directory is inside a Git repository, add these patterns
+to the repository's `.gitignore` before generating reports:
+
+```gitignore
+# Local PQC triage reports
+*_pqc_triage_report.csv
+*_pqc_triage_report.json
+pqc_triage_report.csv
+pqc_triage_report.json
+```
+
+These patterns cover default single-target and multi-target filenames.
+If you use custom output filenames, add matching ignore entries
+or save reports outside the repository with `--out-dir`.
+
+`.gitignore` will not affect files already staged or tracked.
+
 ## Match Evidence
 
 The `crypto_locations` report field records repository-relative paths,
@@ -93,3 +111,25 @@ It does **NOT** certify full coverage, security, or PQC readiness.
 - **`pqc_org_triage.reports`**: Priority sorting, CSV/JSON file serialization, and terminal summary output.
 
 See the [API Reference](api.md) for auto-generated module and function documentation.
+
+## Resources
+
+- [NIST PQC Transition Guidance](https://www.nist.gov/publications/transition-post-quantum-cryptography-standards):
+  Guidance for planning migration from quantum-vulnerable cryptography
+  to post-quantum standards.
+- [NSA Post-Quantum Cryptography Resource Hub](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/):
+  Advisories, vendor questions, and Commercial National Security
+  Algorithm (CNSA) Suite 2.0 guidance, with a focus on
+  National Security Systems and defense organizations.
+- [Post-Quantum Cryptography Alliance (PQCA)](https://pqca.org/):
+  Open-source projects and community resources supporting PQC adoption.
+- [PQCA CBOMkit](https://github.com/cbomkit):
+  Tools for cryptographic inventory and further assessment
+  after initial repository triage.
+- [NIST Statement on Recent Cryptographic Security Research
+  (December 3, 2026)](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security):
+  NIST's assessment of recent research and its call to accelerate
+  PQC migration, prioritizing high-risk and critical systems.
+
+These resources support further investigation and migration planning.
+This scanner does not verify compliance with their guidance.

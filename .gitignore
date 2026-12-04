@@ -1,7 +1,7 @@
 # ============================================================
 # .gitignore (CUSTOM)
 # ============================================================
-# Updated: 2026-11-13
+# Updated: 2026-12-04
 #
 # WHAT: A Git configuration file that identifies files and directories
 #       that should not be included in the repository's version history.
@@ -92,14 +92,10 @@
 # === SECTION: CUSTOM ===
 # ============================================================
 
-# Private Gmail configuration and sender decisions
-/data/
-
-# Generated reports and cleanup logs
-/output/
-
-# OAuth credentials, tokens, and local state
-/.local/
+*_pqc_triage_report.csv
+*_pqc_triage_report.json
+pqc_triage_report.csv
+pqc_triage_report.json
 
 # ============================================================
 # === SECTION: UNIVERSAL ===

@@ -168,6 +168,24 @@ do not overwrite earlier results.
 
 **Multi-target runs** write `pqc_triage_report.csv` and `.json`.
 
+Reports default to the current working directory.
+If that directory is inside a Git repository, add these patterns
+to the repository's `.gitignore` before generating reports:
+
+```gitignore
+# Local PQC triage reports
+*_pqc_triage_report.csv
+*_pqc_triage_report.json
+pqc_triage_report.csv
+pqc_triage_report.json
+```
+
+These patterns cover default single-target and multi-target filenames.
+If you use custom output filenames, add matching ignore entries
+or save reports outside the repository with `--out-dir`.
+
+`.gitignore` will not affect files already staged or tracked.
+
 ### 3. Pipe JSON Directly to Other Tools (`--stdout-json`)
 
 For automated pipelines or `jq` filtering without writing files to disk:
@@ -242,7 +260,7 @@ uvx pqc-org-triage analytics-toolworks --exclude analytics-toolworks/pqc-org-tri
 ### What to do next for HIGH
 
 1. **Generate a formal CBOM:** Run a deeper AST/dependency scanner
-   such as [IBM CBOMkit](https://github.comIBM/CBOM)
+   such as [IBM CBOMkit](https://github.com/cbomkit/cbomkit)
    (`cbomkit-hyperion`) on these specific repositories
    to produce a standardized
    **CycloneDX 1.6 Cryptographic Bill of Materials**.
@@ -322,3 +340,25 @@ via Dependabot or Renovate.
 
 - [GitHub Releases](https://github.com) (includes `.whl`, `.tar.gz`, `sbom.spdx.json`, and `sbom.cdx.json`)
 - [PyPI](https://pypi.org)
+
+## Resources
+
+- [NIST PQC Transition Guidance](https://www.nist.gov/publications/transition-post-quantum-cryptography-standards):
+  Guidance for planning migration from quantum-vulnerable cryptography
+  to post-quantum standards.
+- [NSA Post-Quantum Cryptography Resource Hub](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/):
+  Advisories, vendor questions, and Commercial National Security
+  Algorithm (CNSA) Suite 2.0 guidance, with a focus on
+  National Security Systems and defense organizations.
+- [Post-Quantum Cryptography Alliance (PQCA)](https://pqca.org/):
+  Open-source projects and community resources supporting PQC adoption.
+- [PQCA CBOMkit](https://github.com/cbomkit):
+  Tools for cryptographic inventory and further assessment
+  after initial repository triage.
+- [NIST Statement on Recent Cryptographic Security Research
+  (December 3, 2026)](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security):
+  NIST's assessment of recent research and its call to accelerate
+  PQC migration, prioritizing high-risk and critical systems.
+
+These resources support further investigation and migration planning.
+This scanner does not verify compliance with their guidance.
